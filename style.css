@@ -765,3 +765,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
   .ckw-opt.is-on:hover { background: #f0f0f0; }
   .index-row:active, .ckw-row:active { background: #f4f4f4; }
 }
+
+/* phone: tab bar sits flush against the bottom edge (like the Bonuspot app), rounded only at the top */
+@media (max-width: 809px) {
+  :root { --tabbar-h: 62px; --tabbar-gap: 0px; --tabbar-safe: env(safe-area-inset-bottom, 0px); }
+  .tabbar {
+    left: 0; right: 0; bottom: 0; height: calc(var(--tabbar-h) + var(--tabbar-safe));
+    padding: 6px 8px calc(6px + var(--tabbar-safe)); border-radius: 16px 16px 0 0;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.14), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+  }
+  body.ck-light .tabbar { box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06), inset 0 0.5px 0 rgba(0, 0, 0, 0.08); }
+  .tabbar__item { border-radius: 12px; }
+  .ck-panel { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-safe) + 28px); }
+  .site-footer { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-safe) + 32px); }
+}
