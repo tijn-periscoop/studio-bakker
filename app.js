@@ -273,7 +273,60 @@
     };
     navBtn.addEventListener("click", () => setPanel(!panel.classList.contains("is-open")));
     document.addEventListener("keydown", (e) => e.key === "Escape" && setPanel(false));
-    document.addEventListener("click", (e) => { if (panel.classList.contains("is-open") && !e.target.closest(".ck-panel, .ck-navbtn")) setPanel(false); });
+    document.addEventListener("click", (e) => { if (panel.classList.contains("is-open") && !e.target.closest(".ck-panel, .ck-navbtn, .tabbar__more")) setPanel(false); });
+
+    // ---------- Phone: app-style tab bar at the bottom; "Contact" opens the panel as a bottom sheet ----------
+    const ico = {
+      home: '<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',
+      work: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+      index: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+      about: '<circle cx="12" cy="8.5" r="3.75"/><path d="M4.75 20c.9-3.6 3.7-5.5 7.25-5.5s6.35 1.9 7.25 5.5"/>',
+      contact: '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="m4 6.5 8 6.5 8-6.5"/>',
+    };
+    const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+    const here = { home: "home", work: "work", project: "work", index: "index", about: "about", information: "about" }[page];
+    const tabs = [["Home", "/", "home"], ["Work", "/work", "work"], ["Index", "/projects", "index"], ["About", "/about", "about"]];
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<nav class="tabbar" aria-label="Main menu">${tabs
+        .map(([l, h, k]) => `<a class="tabbar__item${k === here ? " is-on" : ""}" href="${h}"${k === here ? ' aria-current="page"' : ""}>${svg(k)}<span>${l}</span></a>`)
+        .join("")}<button class="tabbar__item tabbar__more" type="button" aria-expanded="false" aria-controls="ck-panel">${svg("contact")}<span>Contact</span></button></nav>
+       <div class="sheet-scrim" aria-hidden="true"></div>`
+    );
+    const more = document.querySelector(".tabbar__more");
+    const scrim = document.querySelector(".sheet-scrim");
+    const phone = matchMedia("(max-width: 809px)");
+    const baseSet = setPanel;
+    const setSheet = (open) => {
+      baseSet(open);
+      more.classList.toggle("is-on", open);
+      more.setAttribute("aria-expanded", String(open));
+      scrim.classList.toggle("is-on", open && phone.matches);
+      document.documentElement.classList.toggle("sheet-open", open && phone.matches);
+      if (window.__lenis) open && phone.matches ? window.__lenis.stop() : window.__lenis.start();
+    };
+    more.addEventListener("click", () => setSheet(!panel.classList.contains("is-open")));
+    scrim.addEventListener("click", () => setSheet(false));
+    navBtn.addEventListener("click", () => more.classList.toggle("is-on", panel.classList.contains("is-open")));
+    document.addEventListener("keydown", (e) => e.key === "Escape" && setSheet(false));
+    phone.addEventListener("change", () => setSheet(false));
+    // swipe the sheet down to close it
+    let y0 = null;
+    panel.addEventListener("touchstart", (e) => { if (phone.matches) y0 = e.touches[0].clientY; }, { passive: true });
+    panel.addEventListener("touchmove", (e) => {
+      if (y0 === null) return;
+      const dy = Math.max(0, e.touches[0].clientY - y0);
+      panel.style.transition = "none";
+      panel.style.transform = `translateY(${dy}px)`;
+    }, { passive: true });
+    panel.addEventListener("touchend", (e) => {
+      if (y0 === null) return;
+      const dy = e.changedTouches[0].clientY - y0;
+      y0 = null;
+      panel.style.transition = panel.style.transform = "";
+      if (dy > 70) setSheet(false);
+    });
+    panel.insertAdjacentHTML("afterbegin", '<span class="sheet-handle" aria-hidden="true"></span>');
 
   };
 
@@ -374,6 +427,7 @@
     main.querySelectorAll("[data-filter]").forEach((b) =>
       b.addEventListener("click", () => {
         const f = b.dataset.filter;
+        if (b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
         main.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("is-on", x === b));
         title.textContent = f;
         const wrap = grid.hidden ? listEl : grid;
