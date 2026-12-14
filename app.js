@@ -237,32 +237,16 @@
   // ---------- Pagina-inhoud ----------
   const main = document.querySelector("main");
 
-  if (page === "home") {
-    // ---------- Home (after Chromakey): full-screen projects stacked on top of each other;
-    // scrolling wipes the next one in from the left, with a numbered info line and a large title ----------
-    const list = S.projects.filter((p) => p.home);
-    const n = list.length;
-    const pad2 = (x) => String(x).padStart(2, "0");
-    const parts = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
+  // ---------- Chromakey-style top bar (four glass chips) + black "Nav" dropdown, used on Home and Work ----------
+  const ckChrome = (label) => {
     const yr = String(new Date().getFullYear()).slice(-2);
-    main.innerHTML = `<div class="ck-stack">${list
-      .map(
-        (p, i) => `<a class="ck-layer" href="${projectUrl(p)}" style="z-index:${i + 1}" aria-label="${esc(p.title)}">
-          <div class="ck-media">${media(p)}</div>
-          <div class="ck-info">
-            <div class="ck-row"><span>${pad2(i + 1)}</span><span>${parts(p.client).map(esc).join(" · ")}</span><span class="ck-tags">${parts(p.disciplines).slice(0, 3).map((d) => `<i>${esc(d)}</i>`).join("")}</span><span>${esc(p.year || "")}</span></div>
-            <h2 class="ck-title">${esc(p.title)}</h2>
-          </div></a>`
-      )
-      .join("")}</div><div class="ck-spacer" style="height:${n * 100}vh"></div>`;
-
     // Top bar: four glass chips + a black dropdown under "Nav"
     const email = S.studio.email || "";
     const navItems = [["Home", "/"], ["Work", "/work"], ["Index", "/projects"], ["About", "/about"], ["Contact", `mailto:${email}`]];
     document.body.insertAdjacentHTML(
       "afterbegin",
       `<div class="ck-bar">
-         <span class="ck-chip">Page:Home</span>
+         <span class="ck-chip">${esc(label)}</span>
          <a class="ck-chip" href="/">${esc(S.studio.name || "Studio Bakker")} ©${yr}</a>
          <a class="ck-chip ck-hide-s" href="mailto:${esc(email)}">${esc(email)}</a>
          <button class="ck-chip ck-navbtn" type="button" aria-expanded="false" aria-controls="ck-panel">Nav</button>
@@ -290,6 +274,29 @@
     navBtn.addEventListener("click", () => setPanel(!panel.classList.contains("is-open")));
     document.addEventListener("keydown", (e) => e.key === "Escape" && setPanel(false));
     document.addEventListener("click", (e) => { if (panel.classList.contains("is-open") && !e.target.closest(".ck-panel, .ck-navbtn")) setPanel(false); });
+
+  };
+
+  if (page === "home") {
+    // ---------- Home (after Chromakey): full-screen projects stacked on top of each other;
+    // scrolling wipes the next one in from the left, with a numbered info line and a large title ----------
+    const list = S.projects.filter((p) => p.home);
+    const n = list.length;
+    const pad2 = (x) => String(x).padStart(2, "0");
+    const parts = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const yr = String(new Date().getFullYear()).slice(-2);
+    main.innerHTML = `<div class="ck-stack">${list
+      .map(
+        (p, i) => `<a class="ck-layer" href="${projectUrl(p)}" style="z-index:${i + 1}" aria-label="${esc(p.title)}">
+          <div class="ck-media">${media(p)}</div>
+          <div class="ck-info">
+            <div class="ck-row"><span>${pad2(i + 1)}</span><span>${parts(p.client).map(esc).join(" · ")}</span><span class="ck-tags">${parts(p.disciplines).slice(0, 3).map((d) => `<i>${esc(d)}</i>`).join("")}</span><span>${esc(p.year || "")}</span></div>
+            <h2 class="ck-title">${esc(p.title)}</h2>
+          </div></a>`
+      )
+      .join("")}</div><div class="ck-spacer" style="height:${n * 100}vh"></div>`;
+
+    ckChrome("Page:Home");
 
     // Scroll drives the wipe: layer i opens from the left while you scroll from (i-1)·vh to i·vh
     const layers = [...main.querySelectorAll(".ck-layer")];
@@ -328,12 +335,97 @@
   }
 
   if (page === "work") {
-    main.innerHTML = `<div class="page"><div class="work-grid">${S.projects
-      .map(
-        (p) => `<a class="card" href="${projectUrl(p)}" data-aos>
-          <div class="card__media">${media(p, "", 1024)}<div class="card__hover" aria-hidden="true"><span class="card__hover-title">${esc(p.title)}</span><span>${p.year} ${esc(String(p.disciplines || "").split(",")[0])}</span></div></div><h2 class="card__title t-body">${esc(p.title)}</h2></a>`
-      )
-      .join("")}</div></div>`;
+    // ---------- Work (after Chromakey /works): big filter title, Filter + View columns, square tiles or a list ----------
+    ckChrome("Page: Work");
+    document.body.classList.add("ck-light");
+    const parts = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const pad2 = (x) => String(x).padStart(2, "0");
+    // filters = all roles, most used first
+    const count = {};
+    S.projects.forEach((p) => parts(p.disciplines).forEach((d) => (count[d] = (count[d] || 0) + 1)));
+    const filters = ["All", ...Object.keys(count).sort((a, b) => count[b] - count[a])];
+    const tags = (p) => parts(p.disciplines).slice(0, 2).map((d) => `<i>${esc(d)}</i>`).join("");
+    main.innerHTML = `<div class="ckw">
+      <div class="ckw-head">
+        <h1 class="ckw-title">All</h1>
+        <div class="ckw-col"><p class="ckw-label">Filter:</p>${filters.map((f, i) => `<button type="button" class="ckw-opt${i ? "" : " is-on"}" data-filter="${esc(f)}">${esc(f)}</button>`).join("")}</div>
+        <div class="ckw-col"><p class="ckw-label">View:</p><button type="button" class="ckw-opt is-on" data-view="grid">Grid</button><button type="button" class="ckw-opt" data-view="list">List</button></div>
+      </div>
+      <div class="ckw-grid">${S.projects
+        .map(
+          (p, i) => `<a class="ckw-tile" href="${projectUrl(p)}" data-tags="${esc(JSON.stringify(parts(p.disciplines)))}">
+            <div class="ckw-media">${media(p, "", 1024)}</div>
+            <div class="ckw-info"><span class="ckw-num">${pad2(i + 1)}</span><span class="ckw-meta"><b>${esc(p.title)}</b><span class="ck-tags">${tags(p)}</span></span></div></a>`
+        )
+        .join("")}</div>
+      <div class="ckw-list" hidden>${S.projects
+        .map(
+          (p, i) => `<a class="ckw-row" href="${projectUrl(p)}" data-tags="${esc(JSON.stringify(parts(p.disciplines)))}" data-thumb="${esc(img(p.hero, 640))}">
+            <span>${pad2(i + 1)}</span><span class="ckw-row__title">${esc(p.title)}</span><span class="ck-tags">${tags(p)}</span><span class="ckw-row__end">${esc(parts(p.client).join(" · "))}<em>${esc(p.year || "")}</em></span></a>`
+        )
+        .join("")}</div>
+    </div>`;
+
+    const title = main.querySelector(".ckw-title");
+    const grid = main.querySelector(".ckw-grid");
+    const listEl = main.querySelector(".ckw-list");
+    const items = [...main.querySelectorAll(".ckw-tile, .ckw-row")];
+    main.querySelectorAll("[data-filter]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const f = b.dataset.filter;
+        main.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("is-on", x === b));
+        title.textContent = f;
+        const wrap = grid.hidden ? listEl : grid;
+        wrap.classList.add("is-switching");
+        setTimeout(() => {
+          items.forEach((el) => (el.hidden = f !== "All" && !JSON.parse(el.dataset.tags).includes(f)));
+          wrap.classList.remove("is-switching");
+          window.dispatchEvent(new Event("resize"));
+        }, 220);
+      })
+    );
+    main.querySelectorAll("[data-view]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const list = b.dataset.view === "list";
+        main.querySelectorAll("[data-view]").forEach((x) => x.classList.toggle("is-on", x === b));
+        grid.hidden = list;
+        listEl.hidden = !list;
+        window.dispatchEvent(new Event("resize"));
+      })
+    );
+
+    // the title + roles follow the mouse up and down inside a tile
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      main.querySelectorAll(".ckw-tile").forEach((t) => {
+        const info = t.querySelector(".ckw-info");
+        t.addEventListener("mousemove", (e) => {
+          const r = t.getBoundingClientRect();
+          const y = Math.min(r.height - 56, Math.max(16, e.clientY - r.top - 18));
+          info.style.top = `${y}px`;
+        });
+        t.addEventListener("mouseleave", () => (info.style.top = ""));
+      });
+      // list view: a small photo follows the cursor
+      const th = document.createElement("div");
+      th.className = "ckw-thumb";
+      th.innerHTML = '<img alt="">';
+      document.body.appendChild(th);
+      const im = th.firstChild;
+      let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+      const loop = () => {
+        cx += (x - cx) * 0.2; cy += (y - cy) * 0.2;
+        th.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+        raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(loop) : 0;
+      };
+      document.addEventListener("mousemove", (e) => {
+        const row = e.target.closest && e.target.closest(".ckw-row");
+        if (row && !th.classList.contains("is-on")) { cx = e.clientX; cy = e.clientY; }
+        x = e.clientX; y = e.clientY;
+        if (row && im.getAttribute("src") !== row.dataset.thumb) im.src = row.dataset.thumb;
+        th.classList.toggle("is-on", !!row);
+        if (!raf) raf = requestAnimationFrame(loop);
+      }, { passive: true });
+    }
   }
 
   if (page === "index") {
@@ -670,7 +762,7 @@
       x = e.clientX;
       y = e.clientY;
       // never show the label in or near the menu
-      const inMenu = e.clientY < 90 || (e.target.closest && e.target.closest(".site-header, .hdr-pill, .menu, .home-dots, .ck-bar, .ck-panel"));
+      const inMenu = e.clientY < 90 || (e.target.closest && e.target.closest(".site-header, .hdr-pill, .menu, .home-dots, .ck-bar, .ck-panel, .ckw-list"));
       const onCase = !inMenu && !!(e.target.closest && e.target.closest('a[href^="/project/"]'));
       cur.classList.toggle("is-on", onCase);
       document.documentElement.classList.toggle("cur-on", onCase);
