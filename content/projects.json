@@ -418,7 +418,7 @@
       "client": "Calico Club",
       "year": 2025,
       "disciplines": "Photography, Art direction",
-      "home": true,
+      "home": false,
       "heroLink": "/img/calico-club-edit/edit-women.jpg",
       "flipLinks": [
         "/img/calico-club-edit/DSCF2961.JPG",
@@ -533,7 +533,7 @@
       "partners": [
         "Creative partner: Daan de Haan"
       ],
-      "home": true,
+      "home": false,
       "heroLink": "https://periscoopagency.com/wp-content/uploads/2026/06/GREYDAYS_1.jpg",
       "gallery": [
         {
@@ -637,7 +637,7 @@
       "client": "Club Hacienda",
       "year": 2026,
       "disciplines": "Graphic Design",
-      "home": true,
+      "home": false,
       "hero": "/img/uploads/LUCA_ALLDAY_KAZERNE_SOCIAL_1350x1080.jpg",
       "heroPage": "/img/uploads/LUCA_ALLDAY_KAZERNE_FBBANNER.jpg",
       "gallery": [
