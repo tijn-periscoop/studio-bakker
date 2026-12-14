@@ -238,47 +238,93 @@
   const main = document.querySelector("main");
 
   if (page === "home") {
+    // ---------- Home (after Chromakey): full-screen projects stacked on top of each other;
+    // scrolling wipes the next one in from the left, with a numbered info line and a large title ----------
     const list = S.projects.filter((p) => p.home);
-    main.innerHTML = `<div class="home-stage">${list
+    const n = list.length;
+    const pad2 = (x) => String(x).padStart(2, "0");
+    const parts = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const yr = String(new Date().getFullYear()).slice(-2);
+    main.innerHTML = `<div class="ck-stack">${list
       .map(
-        (p, i) => `<section class="home-slot">
-          <a class="home-project" href="${projectUrl(p)}">${media(p)}
-          <span class="home-project__title t-large">${esc(p.title)}</span></a></section>`
+        (p, i) => `<a class="ck-layer" href="${projectUrl(p)}" style="z-index:${i + 1}" aria-label="${esc(p.title)}">
+          <div class="ck-media">${media(p)}</div>
+          <div class="ck-info">
+            <div class="ck-row"><span>${pad2(n - i)}</span><span>${parts(p.client).map(esc).join(" · ")}</span><span class="ck-tags">${parts(p.disciplines).slice(0, 3).map((d) => `<i>${esc(d)}</i>`).join("")}</span><span>${esc(p.year || "")}</span></div>
+            <h2 class="ck-title">${esc(p.title)}</h2>
+          </div></a>`
       )
-      .join("")}</div>`;
-    const slots = [...main.querySelectorAll(".home-slot")];
-    // Scroll position as small squares on the right (after KesselsKramer); click to jump to a project
-    const dots = document.createElement("nav");
-    dots.className = "home-dots";
-    dots.setAttribute("aria-label", "Projects");
-    dots.innerHTML = list.map((p) => `<button type="button" aria-label="${esc(p.title)}"></button>`).join("");
-    document.body.appendChild(dots);
-    const dotEls = [...dots.children];
-    dotEls.forEach((b, i) =>
-      b.addEventListener("click", () => {
-        const top = slots[i].getBoundingClientRect().top + window.scrollY;
-        if (window.__homeGo) window.__homeGo(i);
-        else if (window.__lenis) window.__lenis.scrollTo(top);
-        else window.scrollTo({ top, behavior: "smooth" });
-      })
+      .join("")}</div><div class="ck-spacer" style="height:${n * 100}vh"></div>`;
+
+    // Top bar: four glass chips + a black dropdown under "Nav"
+    const email = S.studio.email || "";
+    const navItems = [["Home", "/"], ["Work", "/work"], ["Index", "/projects"], ["About", "/about"], ["Contact", `mailto:${email}`]];
+    document.body.insertAdjacentHTML(
+      "afterbegin",
+      `<div class="ck-bar">
+         <span class="ck-chip">Page:Home</span>
+         <a class="ck-chip" href="/">${esc(S.studio.name || "Studio Bakker")} ©${yr}</a>
+         <a class="ck-chip ck-hide-s" href="mailto:${esc(email)}">${esc(email)}</a>
+         <button class="ck-chip ck-navbtn" type="button" aria-expanded="false" aria-controls="ck-panel">Nav</button>
+       </div>
+       <div class="ck-panel" id="ck-panel" aria-hidden="true">
+         <p class="ck-panel__about">${esc((S.studio.about || [])[0] || "")}</p>
+         <nav class="ck-panel__links" aria-label="Main menu">${navItems.map(([l, h]) => `<a href="${h}">${l}</a>`).join("")}</nav>
+         <div class="ck-panel__contact"><p class="ck-dim">Have a project in mind? Let’s talk.</p><a class="u-link" href="mailto:${esc(email)}">${esc(email)}</a>
+           <p class="ck-gap"><a class="u-link" href="${esc(S.studio.instagram || "#")}" target="_blank" rel="noopener">Instagram</a></p></div>
+         <div class="ck-panel__place"><p class="ck-date"></p><p>Amsterdam, NL</p><p class="clock"></p></div>
+       </div>`
     );
-    const swap = () => {
-      const mid = window.innerHeight / 2;
-      slots.forEach((s, i) => {
-        const r = s.getBoundingClientRect();
-        const active = r.top <= mid && r.bottom > mid;
-        dotEls[i].classList.toggle("is-active", active);
-        // sharpen only once the slide has landed, so the blur never runs during the scroll
-        if (!window.__homeBusy) s.firstElementChild.classList.toggle("is-active", active);
-        // also run the slots just above and below, so the next video is already playing when you get there
-        const near = r.top < window.innerHeight * 2 && r.bottom > -window.innerHeight;
-        if (s._on !== near) { s._on = near; (near ? mediaOn : mediaOff)(mediaOf(s)); }
-      });
+    const navBtn = document.querySelector(".ck-navbtn");
+    const panel = document.querySelector(".ck-panel");
+    const dateEl = panel.querySelector(".ck-date");
+    const setDate = () => (dateEl.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()));
+    const setPanel = (open) => {
+      setDate();
+      panel.classList.toggle("is-open", open);
+      panel.setAttribute("aria-hidden", String(!open));
+      navBtn.setAttribute("aria-expanded", String(open));
+      navBtn.classList.toggle("is-open", open);
+      navBtn.textContent = open ? "Hide" : "Nav";
     };
-    window.addEventListener("scroll", swap, { passive: true });
-    window.addEventListener("resize", swap);
-    // wait two frames so the first project also sharpens from blurred on load (after Slaps)
-    requestAnimationFrame(() => requestAnimationFrame(swap));
+    navBtn.addEventListener("click", () => setPanel(!panel.classList.contains("is-open")));
+    document.addEventListener("keydown", (e) => e.key === "Escape" && setPanel(false));
+    document.addEventListener("click", (e) => { if (panel.classList.contains("is-open") && !e.target.closest(".ck-panel, .ck-navbtn")) setPanel(false); });
+
+    // Scroll drives the wipe: layer i opens from the left while you scroll from (i-1)·vh to i·vh
+    const layers = [...main.querySelectorAll(".ck-layer")];
+    const medias = layers.map((l) => l.querySelector(".ck-media"));
+    let lastY = -1, cur = -1;
+    const render = () => {
+      const y = window.scrollY;
+      if (y !== lastY) {
+        lastY = y;
+        const pos = y / window.innerHeight;
+        layers.forEach((l, i) => {
+          if (i === 0) return;
+          const p = Math.min(1, Math.max(0, pos - (i - 1)));
+          const right = (1 - p) * 100;
+          l.style.clipPath = `inset(0 ${right}% 0 0)`;
+          l.style.visibility = p <= 0 ? "hidden" : "visible";
+          // the incoming photo drifts in slightly and settles (parallax)
+          medias[i].style.transform = p < 1 ? `translate3d(${-(1 - p) * 18}%,0,0) scale(${1 + (1 - p) * 0.08})` : "";
+        });
+        const c = Math.min(n - 1, Math.max(0, Math.round(pos)));
+        if (c !== cur) {
+          cur = c;
+          // only the current project and its neighbours load and play their video
+          layers.forEach((l, i) => {
+            const near = Math.abs(i - c) <= 1;
+            if (l._on !== near) { l._on = near; (near ? mediaOn : mediaOff)(mediaOf(l)); }
+          });
+          const pg = document.querySelector(".ck-bar .ck-chip");
+          if (pg) pg.textContent = `Page:Home — ${pad2(n - c)}/${pad2(n)}`;
+        }
+      }
+      requestAnimationFrame(render);
+    };
+    window.addEventListener("resize", () => (lastY = -1));
+    requestAnimationFrame(render);
   }
 
   if (page === "work") {
@@ -597,69 +643,8 @@
     document.documentElement.classList.add("img-fade");
   }
 
-  // ---------- Homepage: one scroll moves to the next project (full-screen slide) ----------
-  if (page === "home") {
-    const slots = [...document.querySelectorAll(".home-slot")];
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    let busy = false, armed = true, lastWheel = 0;
-    const current = () => {
-      let best = 0, d = Infinity;
-      slots.forEach((s, i) => { const x = Math.abs(s.offsetTop - window.scrollY); if (x < d) { d = x; best = i; } });
-      return best;
-    };
-    const go = (i) => {
-      i = Math.max(0, Math.min(slots.length - 1, i));
-      const from = window.scrollY, to = slots[i].offsetTop;
-      if (Math.abs(to - from) < 2) return;
-      if (reduce) { window.scrollTo(0, to); return; }
-      busy = window.__homeBusy = true;
-      const t0 = performance.now(), dur = 900;
-      const step = (now) => {
-        const p = Math.min(1, (now - t0) / dur);
-        window.scrollTo(0, from + (to - from) * ease(p));
-        if (p < 1) requestAnimationFrame(step); else { busy = window.__homeBusy = false; window.dispatchEvent(new Event("scroll")); }
-      };
-      requestAnimationFrame(step);
-    };
-    window.__homeGo = go;
-    window.addEventListener("wheel", (e) => {
-      if (e.ctrlKey) return;
-      e.preventDefault();
-      const now = performance.now();
-      if (now - lastWheel > 200) armed = true; // a new gesture, not the tail of a trackpad swipe
-      lastWheel = now;
-      if (busy || !armed || Math.abs(e.deltaY) < 3) return;
-      armed = false;
-      go(current() + (e.deltaY > 0 ? 1 : -1));
-    }, { passive: false });
-    window.addEventListener("keydown", (e) => {
-      if (e.target.closest && e.target.closest("input, textarea")) return;
-      const k = e.key;
-      let dir = 0;
-      if (k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) dir = 1;
-      else if (k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) dir = -1;
-      else if (k === "Home") { e.preventDefault(); return go(0); }
-      else if (k === "End") { e.preventDefault(); return go(slots.length - 1); }
-      if (!dir) return;
-      e.preventDefault();
-      if (!busy) go(current() + dir);
-    });
-    let ty = null;
-    window.addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
-    window.addEventListener("touchmove", (e) => { if (ty !== null) e.preventDefault(); }, { passive: false });
-    window.addEventListener("touchend", (e) => {
-      if (ty === null) return;
-      const dy = ty - e.changedTouches[0].clientY;
-      ty = null;
-      if (Math.abs(dy) > 40 && !busy) go(current() + (dy > 0 ? 1 : -1));
-    });
-    let rt;
-    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!busy) window.scrollTo(0, slots[current()].offsetTop); }, 150); });
-  }
-
   // ---------- Vloeiend scrollen (Lenis) ----------
-  if (page !== "home" && window.Lenis && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (window.Lenis && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const lenis = new Lenis({ lerp: 0.075, smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.3 });
     window.__lenis = lenis;
     const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
@@ -685,7 +670,7 @@
       x = e.clientX;
       y = e.clientY;
       // never show the label in or near the menu
-      const inMenu = e.clientY < 90 || (e.target.closest && e.target.closest(".site-header, .hdr-pill, .menu, .home-dots"));
+      const inMenu = e.clientY < 90 || (e.target.closest && e.target.closest(".site-header, .hdr-pill, .menu, .home-dots, .ck-bar, .ck-panel"));
       const onCase = !inMenu && !!(e.target.closest && e.target.closest('a[href^="/project/"]'));
       cur.classList.toggle("is-on", onCase);
       document.documentElement.classList.toggle("cur-on", onCase);

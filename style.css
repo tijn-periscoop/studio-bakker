@@ -486,3 +486,76 @@ html:has(.home-stage) { scroll-behavior: auto; }
 .cursor { mix-blend-mode: difference; }
 .cursor span { padding: 0; border-radius: 0; background: none; color: #fff; font-size: 13px; letter-spacing: 0.04em; transform: translate(-50%, -50%); transition: opacity 0.3s linear; }
 .cursor.is-on span { transform: translate(-50%, -50%); }
+
+/* =========================================================
+   Home in the style of Chromakey: glass chip bar, stacked
+   full-screen projects that wipe in from the left
+   ========================================================= */
+body.home { --ck-font: "Switzer", "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif; background: #000; }
+body.home .site-header, body.home .hdr-pill, body.home .site-footer, body.home .menu, body.home .home-dots { display: none !important; }
+
+.ck-bar {
+  position: fixed; z-index: 70; top: 8px; left: 8px; right: 8px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  font-family: var(--ck-font); font-size: 13px; font-weight: 500; letter-spacing: -0.005em;
+}
+.ck-chip {
+  display: flex; align-items: center; height: 26px; padding: 0 6px; border-radius: 3px;
+  color: #fff; background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+  font: inherit; transition: background-color 0.25s linear, color 0.25s linear;
+}
+a.ck-chip:hover, .ck-navbtn:hover { background: rgba(255, 255, 255, 0.22); }
+.ck-navbtn.is-open, .ck-navbtn.is-open:hover { background: #fff; color: #000; }
+
+.ck-panel {
+  position: fixed; z-index: 69; top: 38px; left: 8px; right: 8px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; align-items: start;
+  min-height: min(56vh, 520px); padding: 12px 0 28px; border-radius: 4px;
+  background: #000; color: #fff; font-family: var(--ck-font); font-size: 13px; font-weight: 500; line-height: 1.35;
+  opacity: 0; visibility: hidden; transform: translateY(-8px);
+  clip-path: inset(0 0 100% 0 round 4px);
+  transition: clip-path 0.55s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.2s linear 0.3s, transform 0.55s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s linear 0.55s;
+}
+.ck-panel.is-open {
+  opacity: 1; visibility: visible; transform: none; clip-path: inset(0 0 0 0 round 4px);
+  transition: clip-path 0.6s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.15s linear, transform 0.6s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s;
+}
+.ck-panel > * { padding: 0 6px; }
+.ck-panel__about { max-width: 26ch; }
+.ck-panel__links { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.ck-panel__links a { width: max-content; transition: opacity 0.2s linear; }
+.ck-panel__links:hover a { opacity: 0.45; }
+.ck-panel__links a:hover { opacity: 1; }
+.ck-dim { color: #8c8c8c; margin-bottom: 4px; }
+.ck-gap { margin-top: 18px; }
+.ck-panel .clock { width: auto; margin: 0; text-align: left; font-family: var(--ck-font); font-size: 13px; letter-spacing: 0; color: #8c8c8c; }
+
+.ck-stack { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #000; }
+.ck-layer { position: absolute; inset: 0; display: block; overflow: hidden; color: #fff; background: #000; will-change: clip-path; }
+.ck-layer + .ck-layer { clip-path: inset(0 100% 0 0); visibility: hidden; }
+.ck-media { position: absolute; inset: 0; will-change: transform; transform-origin: 0 50%; }
+.ck-media img, .ck-media video, .ck-media .flip { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ck-media::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.22) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 38%, rgba(0,0,0,.18) 47%, rgba(0,0,0,.1) 62%, rgba(0,0,0,0) 80%); }
+.ck-info { position: absolute; left: 4px; right: 4px; top: calc(47% - 24px); font-family: var(--ck-font); }
+.ck-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 13px; font-weight: 500; letter-spacing: -0.005em; }
+.ck-row > span { display: block; min-width: 0; padding: 0 6px 5px; border-bottom: 1.5px solid rgba(255, 255, 255, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-row > span:first-child { color: rgba(255, 255, 255, 0.72); font-variant-numeric: tabular-nums; }
+.ck-tags i { font-style: normal; }
+.ck-tags i + i { margin-left: 10px; }
+.ck-title {
+  margin-top: 16px; padding-left: 5px; font-family: var(--ck-font); font-weight: 500;
+  font-size: clamp(40px, 3.9vw, 76px); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; max-width: 50%;
+}
+.ck-spacer { pointer-events: none; }
+
+@media (max-width: 809px) {
+  .ck-bar { grid-template-columns: 1fr 1fr 1fr; }
+  .ck-bar .ck-chip:first-child, .ck-hide-s { display: none; }
+  .ck-bar .ck-chip:nth-child(2) { grid-column: span 2; }
+  .ck-panel { grid-template-columns: 1fr 1fr; row-gap: 32px; min-height: 0; }
+  .ck-row { grid-template-columns: 56px 1fr; }
+  .ck-row > span:nth-child(2), .ck-row > span:nth-child(4) { display: none; }
+  .ck-title { max-width: 100%; }
+}
