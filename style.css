@@ -563,13 +563,13 @@ a.ck-chip:hover, .ck-navbtn:hover { background: rgba(255, 255, 255, 0.22); }
 /* =========================================================
    Work in the style of Chromakey /works (light)
    ========================================================= */
-html body.ck-light { --ck-font: "Switzer", "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif; background: #fff; color: #000; }
+html body.ck-light, html[data-theme] body.ck-light[data-page] { --ck-font: "Switzer", "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif; background: #fff; color: #000; }
 html:has(body.ck-light) { background: #fff; }
 body.ck-light .site-header, body.ck-light .hdr-pill, body.ck-light .menu { display: none !important; }
 body.ck-light .ck-chip { color: #000; background: rgba(240, 240, 240, 0.78); }
 body.ck-light a.ck-chip:hover, body.ck-light .ck-navbtn:hover { background: rgba(225, 225, 225, 0.9); }
 body.ck-light .ck-navbtn.is-open { background: #000; color: #fff; }
-body.ck-light .site-footer { background: #fff; color: #000; font-family: var(--ck-font); }
+html[data-theme] body.ck-light .site-footer, body.ck-light .site-footer { background: #fff; color: #000; font-family: var(--ck-font); }
 body.ck-light .site-footer .t-grey { color: #8c8c8c; }
 
 .ckw { padding: 0 8px; font-family: var(--ck-font); font-weight: 500; }
