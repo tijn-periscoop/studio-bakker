@@ -250,7 +250,7 @@
         (p, i) => `<a class="ck-layer" href="${projectUrl(p)}" style="z-index:${i + 1}" aria-label="${esc(p.title)}">
           <div class="ck-media">${media(p)}</div>
           <div class="ck-info">
-            <div class="ck-row"><span>${pad2(n - i)}</span><span>${parts(p.client).map(esc).join(" · ")}</span><span class="ck-tags">${parts(p.disciplines).slice(0, 3).map((d) => `<i>${esc(d)}</i>`).join("")}</span><span>${esc(p.year || "")}</span></div>
+            <div class="ck-row"><span>${pad2(i + 1)}</span><span>${parts(p.client).map(esc).join(" · ")}</span><span class="ck-tags">${parts(p.disciplines).slice(0, 3).map((d) => `<i>${esc(d)}</i>`).join("")}</span><span>${esc(p.year || "")}</span></div>
             <h2 class="ck-title">${esc(p.title)}</h2>
           </div></a>`
       )
@@ -318,7 +318,7 @@
             if (l._on !== near) { l._on = near; (near ? mediaOn : mediaOff)(mediaOf(l)); }
           });
           const pg = document.querySelector(".ck-bar .ck-chip");
-          if (pg) pg.textContent = `Page:Home — ${pad2(n - c)}/${pad2(n)}`;
+          if (pg) pg.textContent = `Page:Home — ${pad2(c + 1)}/${pad2(n)}`;
         }
       }
       requestAnimationFrame(render);
