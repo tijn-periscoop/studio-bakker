@@ -341,9 +341,10 @@
     const parts = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
     const pad2 = (x) => String(x).padStart(2, "0");
     // filters = all roles, most used first
-    const count = {};
-    S.projects.forEach((p) => parts(p.disciplines).forEach((d) => (count[d] = (count[d] || 0) + 1)));
-    const filters = ["All", ...Object.keys(count).sort((a, b) => count[b] - count[a])];
+    // "Art Direction" and "Art direction" count as one filter
+    const count = {}, label = {};
+    S.projects.forEach((p) => parts(p.disciplines).forEach((d) => { const k = d.toLowerCase(); count[k] = (count[k] || 0) + 1; label[k] = label[k] || d; }));
+    const filters = ["All", ...Object.keys(count).sort((a, b) => count[b] - count[a]).map((k) => label[k])];
     const tags = (p) => parts(p.disciplines).slice(0, 2).map((d) => `<i>${esc(d)}</i>`).join("");
     main.innerHTML = `<div class="ckw">
       <div class="ckw-head">
@@ -378,7 +379,7 @@
         const wrap = grid.hidden ? listEl : grid;
         wrap.classList.add("is-switching");
         setTimeout(() => {
-          items.forEach((el) => (el.hidden = f !== "All" && !JSON.parse(el.dataset.tags).includes(f)));
+          items.forEach((el) => (el.hidden = f !== "All" && !JSON.parse(el.dataset.tags).some((t) => t.toLowerCase() === f.toLowerCase())));
           wrap.classList.remove("is-switching");
           window.dispatchEvent(new Event("resize"));
         }, 220);
