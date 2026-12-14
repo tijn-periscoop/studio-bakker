@@ -584,7 +584,7 @@ body.ck-light .site-footer .t-grey { color: #8c8c8c; }
 .ckw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; transition: opacity 0.22s linear; }
 .ckw-grid.is-switching, .ckw-list.is-switching { opacity: 0; }
 .ckw-tile { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: #eee; color: #fff; }
-.ckw-tile[hidden], .ckw-row[hidden] { display: none; }
+.ckw-tile[hidden], .ckw-row[hidden], .ckw-grid[hidden], .ckw-list[hidden] { display: none; }
 .ckw-media { position: absolute; inset: 0; transition: transform 0.9s cubic-bezier(0.2, 0, 0, 1); }
 .ckw-media img, .ckw-media video, .ckw-media .flip { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ckw-tile:hover .ckw-media { transform: scale(1.035); }
