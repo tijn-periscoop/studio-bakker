@@ -620,3 +620,49 @@ body.ck-light .site-footer .t-grey { color: #8c8c8c; }
   .ckw-row { grid-template-columns: 36px 1fr; }
   .ckw-row .ck-tags, .ckw-row__end { display: none; }
 }
+
+/* =========================================================
+   Same look on every other page (Index, About, project pages):
+   white, black text, Switzer, no uppercase display type.
+   The layout of the project page (hero, video rows, photo grid) is unchanged.
+   ========================================================= */
+body.ck-light {
+  --bg: #fff; --white: #000; --black: #fff; --grey: #8c8c8c; --line: rgba(0, 0, 0, 0.12);
+  --font: var(--ck-font); --mono: var(--ck-font); --display: var(--ck-font);
+  font-family: var(--ck-font); font-weight: 500; -webkit-font-smoothing: antialiased;
+}
+body.ck-light :is(.t-title, .t-menu, .t-statement, .t-large, .pj-title, .pj-statement, .ab-name, .ab-heading, .ab-statement, .ab-block h3) {
+  font-family: var(--ck-font); font-weight: 500; text-transform: none; letter-spacing: -0.035em;
+}
+body.ck-light :is(.pj-meta, .pj-body, .ab-block, .index-row, .site-footer__row, .card__title, .pj-tagline, .cursor span) { font-family: var(--ck-font); letter-spacing: -0.005em; }
+body.ck-light .pj-title { line-height: 0.95; }
+body.ck-light .pj-tagline { font-size: 0.36em; letter-spacing: -0.01em; color: #8c8c8c; }
+body.ck-light .pj-meta { font-size: 13px; border-top: 1.5px solid #000; }
+body.ck-light .pj-meta dt { color: #a3a3a3; }
+body.ck-light .pj-statement { letter-spacing: -0.04em; line-height: 1; }
+body.ck-light .pj-body { font-size: 18px; letter-spacing: -0.01em; color: #333; }
+body.ck-light .pj-more, body.ck-light .pj-more:hover { font-family: var(--ck-font); font-weight: 500; font-size: 13px; letter-spacing: 0; text-transform: none; color: #000; }
+body.ck-light :is(.pj-hero, .pj-gallery figure, .card__media, .yt) { background-color: #f0f0f0; }
+body.ck-light .pj-hero, body.ck-light .pj-gallery figure, body.ck-light .pj-vrow figure, body.ck-light .card__media { border-radius: 8px; }
+body.ck-light .project-next__label, body.ck-light .project-next__all { font-family: var(--ck-font); font-size: 13px; letter-spacing: 0; text-transform: none; }
+body.ck-light .card__title { font-size: 13px; color: #8c8c8c; }
+body.ck-light .card:hover .card__title { color: #000; }
+body.ck-light .card__hover { background: rgba(0, 0, 0, 0.45); color: #fff; font-family: var(--ck-font); font-weight: 500; }
+body.ck-light .cursor span { background: #000; color: #fff; text-transform: none; font-size: 13px; letter-spacing: 0; }
+
+/* Index */
+body.ck-light .index-row { border-bottom-color: #e6e6e6; opacity: 1; color: #000; transition: color 0.2s linear, background-color 0.2s linear; }
+body.ck-light .page:hover .index-row { color: #b5b5b5; }
+body.ck-light .page .index-row:hover { color: #000; background: #f6f6f6; }
+body.ck-light .index-row__main > span:last-child:not(:first-child) { font-family: var(--ck-font); font-weight: 500; font-size: 13px; letter-spacing: 0; text-transform: none; color: #8c8c8c; }
+body.ck-light .index-thumb { border-radius: 6px; }
+
+/* About */
+body.ck-light .ab-row, body.ck-light .ab-block { border-top-color: rgba(0, 0, 0, 0.15); }
+body.ck-light .ab-block { color: #8c8c8c; font-size: 16px; }
+body.ck-light .ab-block a:hover { color: #000; }
+
+/* Footer */
+body.ck-light .site-footer { font-family: var(--ck-font); }
+body.ck-light .site-footer .t-statement { letter-spacing: -0.035em; }
+body.ck-light .site-footer__row { font-size: 13px; }

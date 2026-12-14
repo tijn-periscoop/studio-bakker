@@ -593,6 +593,13 @@
   }
 
 
+  // ---------- All other pages get the same Chromakey chip bar, white background and Switzer type ----------
+  if (!["home", "work"].includes(page)) {
+    const label = { index: "Index", about: "About", information: "About", project: "Project" }[page] || "Studio";
+    ckChrome(`Page: ${label}`);
+    document.body.classList.add("ck-light");
+  }
+
   // Outside the homepage: start media when it comes on screen, pause it when it leaves
   if (page !== "home") {
     const els = document.querySelectorAll("video[data-src], .yt");
